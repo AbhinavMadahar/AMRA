@@ -1,0 +1,159 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{english}
+\setotherlanguages{hindi,punjabi}
+
+%% Font families to match your research statement
+\newfontfamily\devanagarifont{Noto Serif Devanagari}[Script=Devanagari]
+\newfontfamily\gurmukhifont{Noto Serif Gurmukhi}[Script=Gurmukhi]
+
+%% Main font (matches your statement)
+\setmainfont{Linux Libertine O}
+
+%% Paragraph and line spacing
+\setstretch{1.05}
+\setlength{\parskip}{0.6em}
+\setlength{\parindent}{0pt}
+
+%% Acronyms
+\newcommand{\amra}{\textsc{AMRA}} % Attention Mechanism for Reasoning Architectures
+\newcommand{\cra}{\textsc{CRA}}   % Cognitive Reasoning Architecture
+\newcommand{\cras}{\textsc{CRAs}}
+\newcommand{\ltot}{\textsc{LToT}} % Lateral Tree-of-Thoughts
+\newcommand{\nlel}{\textsc{NLEL}} % Natural Language Edge Labelling
+
+\begin{document}
+
+%% Right-aligned sender block (same as research statement)
+\hfill
+\begin{tabular}{@{}l@{}}
+\textbf{Abhinav Madahar \,·\, {\devanagarifont अभिनव} {\gurmukhifont ਮਦਾਹਰ}}\\
+\texttt{abhinav@abhinavmadahar.com}\\
++1 (480) 399-4228\\
+\texttt{abhinavmadahar.com}
+\end{tabular}
+
+\vspace{1em}
+\rule{\textwidth}{0.4pt}
+\vspace{1.25em}
+
+{\Large\bfseries Toward \amra: Attention for Reasoning Architectures}\par
+\emph{November 6, 2025}
+
+\vspace{0.75em}
+
+\textbf{Positioning \& Intent.} This white paper \emph{does not} introduce a specific attention mechanism. It defines the problem, desiderata, and evaluation principles and invites collaborators to \emph{co-discover, design, and validate} the \emph{Attention Mechanism for Reasoning Architectures} (\amra). The eventual mechanism will be named \amra. We consider two roles: (i) \emph{\amra-as-Structure}---attention as the primary structuring paradigm; and (ii) \emph{\amra-as-Assistive}---attention as an overlay that improves existing reasoning architectures without replacing their structure. Attention \emph{need not} be all we need; \amra{} is valuable even when it functions solely as an assistive layer.
+
+\section*{Abstract}
+\cras{} treat reasoning as a cognitively grounded organization of inference, evaluation, and metacognitive control under bounded resources. Four invariants guide this organization: \textbf{coherence}, \textbf{causality of thought}, \textbf{introspectability}, and \textbf{economy}. In this ontology, the \emph{language model (LM) thinks}, and the \emph{reasoning architecture (RA) structures} the LM's thoughts in natural language. This paper launches a collaboration to discover \amra{}: an attention paradigm that exposes a \emph{compact, addressable, compute-bounded view of the full evolving reasoning state} to the LM at generation time. We outline a mechanism-agnostic research program, two roles for \amra, CRA-aligned desiderata, and matched-budget evaluations, and we situate near-term work alongside the \ltot{} and \nlel{} manuscripts.
+
+\section{Background (brief): Cognitive Reasoning Architectures}
+\textbf{Claim.} Reasoning is an \emph{architectural} phenomenon: interacting subsystems for inference, evaluation, and metacognitive control operating under resource bounds.
+\begin{itemize}
+  \item \textbf{Coherence}: local steps support global consistency.
+  \item \textbf{Causality of thought}: new states are traceable to identifiable precursors.
+  \item \textbf{Introspectability}: the system forms and uses meta-representations of its own reasoning.
+  \item \textbf{Economy}: progress per unit compute/time is optimized.
+\end{itemize}
+\textbf{Ontology.} \emph{LM thinks; RA structures.} The RA curates inputs, sequences calls, logs ancestry, elicits summaries, and allocates compute. Natural language is the medium by which the LM \emph{longitudinally tracks and re-enters} its prior thoughts.
+
+\section{Companion manuscripts (contexts for near-term testing)}
+\textbf{Lateral Tree-of-Thoughts (\ltot).} A breadth-first controller that separates logical consistency from immediate utility, enabling compute-efficient lateral exploration and rapid promotion/short-circuiting. Supports economy and coherence under fixed budgets.
+
+\textbf{Natural Language Edge Labelling (\nlel).} A labeller--tuner overlay that decouples \emph{intent} (edge labels in natural language) from \emph{execution} (schema-bounded control vectors with trust-region guards), improving interpretability and compute efficiency.
+
+\section{\amra: Problem statement and conceptual roles}
+\textbf{Problem.} Graph- or tree-structured reasoning accumulates state (claims, subgoals, justifications, contradictions and dependencies). LMs typically see only \emph{slices} of this state; naive full serialization overwhelms context and dilutes salience. We hypothesize that \emph{attention-style exposure of the evolving global state}, bounded by compute, can improve coherence, causal traceability, and progress per token while preserving the LM-as-thinker ontology.
+
+\textbf{No mechanism proposed.} This project is to \emph{discover and validate} such a mechanism; we do not prescribe format, data structure, or algorithm.
+
+\textbf{Two roles for \amra.}
+\begin{enumerate}
+  \item \textbf{\amra-as-Structure.} An attention-first baseline in which the LM attends over prior thoughts (e.g., a lightly curated ``bag of thoughts'') to produce the next thought. Only \emph{minimal scaffolding} (stable references, concise constraints, short summaries) may be required to satisfy CRA invariants while keeping the RA thin.
+  \item \textbf{\amra-as-Assistive.} An overlay for existing controllers (e.g., ToT/GoT/\ltot{}/\nlel{}) that \emph{does not replace} their structuring logic. \amra{} improves \emph{what} the LM can see (coverage, addressability) and \emph{how} it sees it (salience, diversity, legibility).
+\end{enumerate}
+
+\section{Research hypothesis and desiderata (mechanism-agnostic)}
+\textbf{Hypothesis.} An RA that exposes a \emph{legible, bounded, addressable} view of its evolving state to the LM will improve global coherence, causal traceability, and economy, while supporting introspectability---independent of whether \amra{} is structural or assistive.
+
+\textbf{Desiderata (what \amra{} must accomplish).}
+\begin{itemize}
+  \item \textbf{Coverage under budget}: the LM can condition on globally relevant state without exceeding constraints.
+  \item \textbf{Addressability \& stability}: prior content is referenceable without restatement; references remain stable across steps.
+  \item \textbf{Causal legibility}: ancestry/dependency relations are reconstructible from exposed state.
+  \item \textbf{Coherence cues}: globally relevant constraints/dependencies reduce contradictions.
+  \item \textbf{Economy}: measurable increase in progress per token (and per unit compute).
+  \item \textbf{Introspectability support}: exposure assists plan/confidence monitoring and revision.
+  \item \textbf{Controller compatibility}: interoperates with \ltot{} and \nlel{} stacks (and ToT/GoT variants) without altering their semantics.
+\end{itemize}
+
+\section{Evaluation plan (matched-budget, mechanism-neutral)}
+\textbf{Variants.} Compare at \emph{equal end-to-end token budgets}:
+\begin{itemize}
+  \item \textbf{A: \amra-as-Structure}---attention-first baseline with minimal scaffolding (stable refs, concise constraints, short rolling summaries).
+  \item \textbf{B: \amra-as-Assistive}---\amra{} as an overlay improving exposure/selection/legibility for an existing controller (e.g., \ltot{} or \nlel{}), leaving core structure intact.
+  \item \textbf{Baselines}---CoT/ToT/GoT/\ltot{}/\nlel{} without \amra.
+\end{itemize}
+
+\textbf{Tasks.} GSM-style math, MATH (subset), HumanEval/MBPP-lite (with textual reasoning), multi-hop QA, and ToT-native puzzles.
+
+\textbf{Primary metrics.}
+\begin{itemize}
+  \item \textbf{Coherence}: contradiction rate; violations of must-hold constraints.
+  \item \textbf{Causality of thought}: percent of new statements whose ancestry is reconstructible from exposed state.
+  \item \textbf{Introspectability}: stability of plans/confidences; quality of self-reference across steps.
+  \item \textbf{Economy}: $\Delta$performance per 100 prompt tokens; tokens-per-success; time-to-first-verified at matched budgets (latency).
+  \item \textbf{Auditability}: ability to reproduce conclusions from cited prior state.
+\end{itemize}
+
+\textbf{Ablations.} Remove addressability; remove global constraints; remove summaries; vary bag size and exposure budgets; stress-test long horizons.
+
+\section{Relation to \ltot{} and \nlel{}}
+\textbf{With \ltot.} \ltot{} provides breadth-efficient exploration; \amra{} helps the LM \emph{navigate} breadth with global awareness, reducing myopic reuse and improving promotion/short-circuiting discipline.
+
+\textbf{With \nlel.} Edge-level intent (labels) and bounded execution (controls) benefit from clear \emph{state} presentation. \amra{} supplies that context, improving interpretability and progress per token, while \nlel{} remains the interface translating intent into guarded controls.
+
+\section{Risks, non-goals, guardrails}
+\textbf{Non-goal.} \amra{} does not create a second ``mind.'' The LM remains the sole thinker; \amra{} only structures exposure.
+
+\textbf{Overload risk.} Unbounded exposure can overwhelm the model; evaluations must quantify progress-per-token and enforce budgets.
+
+\textbf{Reference drift.} Unstable references erode causal legibility; designs must guard consistency across steps.
+
+\textbf{Governance.} Keep exposure interpretable, auditable, and bounded; report compute, latency, and energy alongside token counts.
+
+\section{Collaboration invitation}
+I am forming a small working group to co-design \amra's design space, instrumentation, and evaluations, and to co-author the first \amra{} paper. If you are interested in joining the \emph{\amra{} Project}, please reach out to coordinate a short kickoff.
+
+\section{Explicit disclaimer}
+No \amra{} exists yet. This document proposes the \emph{research effort to discover it}. We are agnostic as to whether attention alone suffices; \amra{} remains valuable even when it functions solely as an assistive overlay.
+
+\section{Summary}
+\begin{center}
+\begin{tabular}{@{}p{0.28\textwidth} p{0.66\textwidth}@{}}
+\textbf{CRA invariant} & \textbf{\amra\ (intended contribution; to be tested)} \\
+\hline
+Coherence & Make global constraints/dependencies visible enough to reduce contradictions. \\
+Causality of thought & Expose ancestry so each new step is traceable to precursors. \\
+Introspectability & Support stable self-reference (plans/confidences) via legible state exposure. \\
+Economy & Increase progress per token and reduce time-to-first-verified at matched budgets. \\
+\end{tabular}
+\end{center}
+
+\textbf{Companion manuscripts included with outreach.} \ltot{} (breadth-efficient controller); \nlel{} (semantic intent with bounded controls).
+
+\vspace{0.75em}
+\rule{\textwidth}{0.4pt}
+
+\begin{tabular}{@{}l@{}}
+\textbf{Abhinav Madahar \,·\, {\devanagarifont अभिनव} {\gurmukhifont ਮਦਾਹਰ}}\\
+\texttt{abhinav@abhinavmadahar.com}\\
++1 (480) 399-4228\\
+\texttt{abhinavmadahar.com}
+\end{tabular}
+
+\end{document}
